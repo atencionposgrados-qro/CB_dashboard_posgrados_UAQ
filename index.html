@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Break · Dashboard — Posgrados UAQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --charcoal:      #232323;
+  --charcoal-deep: #111111;
+  --charcoal-mid:  #383838;
+  --charcoal-glow: rgba(35,35,35,0.06);
+  --orange:        #E8520A;
+  --orange-light:  #FF6C28;
+  --orange-pale:   rgba(232,82,10,0.08);
+  --orange-ring:   rgba(232,82,10,0.22);
+
+  --bg:        #F4F0E6;
+  --card:      #FFFFFF;
+  --surface:   #F9F6F0;
+  --surface-2: #EFE9DE;
+
+  --text:       #1A1A1A;
+  --text-sec:   #4A4A50;
+  --text-muted: #878790;
+  --text-light: #B0B0BC;
+
+  --border:     #E0DAD0;
+  --border-str: #C8C0B0;
+
+  --sh-sm: 0 1px 4px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+  --sh-lg: 0 8px 48px rgba(0,0,0,0.10), 0 20px 72px rgba(0,0,0,0.06);
+
+  --r-sm:   6px;
+  --r-md:   14px;
+  --r-xl:   30px;
+  --r-full: 999px;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(232,82,10,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 85% 85%, rgba(35,35,35,0.04) 0%, transparent 50%);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 28px 16px 56px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--orange); color: white; }
+
+/* ══ BRAND HEADER ══ */
+.brand-header {
+  text-align: center;
+  padding: 0 0 30px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 10px 22px 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  box-shadow: var(--sh-sm);
+}
+
+.brand-logo-img { width: auto; height: 36px; display: block; flex-shrink: 0; }
+.brand-text { text-align: left; }
+
+.brand-text .uni {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--charcoal);
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+
+.brand-text .campus {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.brand-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--charcoal);
+  letter-spacing: -0.7px;
+  line-height: 1.1;
+}
+
+.brand-header h1 em { font-style: italic; color: var(--orange); }
+.brand-header .tagline { margin-top: 7px; font-size: 13px; color: var(--text-muted); }
+
+/* ══ DASHBOARD ══ */
+.dashboard { max-width: 960px; margin: 0 auto; }
+
+/* ══ META BAR ══ */
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 2px;
+}
+
+.meta-left { display: flex; align-items: center; gap: 10px; }
+
+.live-dot {
+  width: 8px; height: 8px;
+  background: var(--orange);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: livepulse 2.2s ease-in-out infinite;
+}
+
+@keyframes livepulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--orange-ring); opacity: 1; }
+  50%       { box-shadow: 0 0 0 5px transparent;      opacity: 0.65; }
+}
+
+.meta-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.meta-time { font-size: 11px; color: var(--text-light); }
+
+.btn-refresh {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-full);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-sec);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--sh-sm);
+}
+
+.btn-refresh:hover { border-color: var(--charcoal); color: var(--charcoal); transform: translateY(-1px); }
+.btn-refresh:active { transform: scale(0.97); }
+.btn-refresh.loading .r-icon { animation: spin 0.7s linear infinite; }
+.r-icon { display: inline-block; font-size: 14px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══ KPI GRID ══ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.kpi-card {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-lg);
+  overflow: hidden;
+  animation: fadeUp 0.55s ease both;
+}
+
+.kpi-card:nth-child(1) { animation-delay: 0.04s; }
+.kpi-card:nth-child(2) { animation-delay: 0.09s; }
+.kpi-card:nth-child(3) { animation-delay: 0.14s; }
+.kpi-card:nth-child(4) { animation-delay: 0.19s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.kpi-hdr {
+  background: linear-gradient(160deg, var(--charcoal-deep) 0%, var(--charcoal) 55%, var(--charcoal-mid) 100%);
+  padding: 14px 18px 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-hdr::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  opacity: 0.65;
+}
+
+.kpi-icon { font-size: 17px; display: block; margin-bottom: 3px; position: relative; z-index: 1; }
+
+.kpi-label {
+  font-size: 9px;
+  color: rgba(255,255,255,0.38);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+}
+
+.kpi-body { padding: 14px 18px 18px; }
+
+.kpi-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--charcoal);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  margin-bottom: 4px;
+}
+
+.kpi-value em { font-style: italic; color: var(--orange); font-size: 0.6em; letter-spacing: 0; }
+.kpi-sub { font-size: 10px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.3px; }
+
+/* ══ CHARTS GRID ══ */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* ══ SECTION CARD ══ */
+.section-card {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-lg);
+  overflow: hidden;
+  margin-bottom: 12px;
+  animation: fadeUp 0.55s ease both;
+}
+
+.sec-hdr {
+  background: linear-gradient(160deg, var(--charcoal-deep) 0%, var(--charcoal) 55%, var(--charcoal-mid) 100%);
+  padding: 18px 24px 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sec-hdr::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  opacity: 0.65;
+}
+
+.sec-tag {
+  font-size: 9px;
+  color: rgba(255,255,255,0.35);
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+}
+
+.sec-title em { font-style: italic; color: var(--orange-light); }
+.sec-body { padding: 22px 24px 22px; }
+
+/* ══ BAR CHART ══ */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 108px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+  padding-bottom: 0;
+}
+
+.bar-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+}
+
+.bar {
+  width: 100%;
+  height: 0;
+  background: var(--surface-2);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+.bar.peak {
+  background: linear-gradient(180deg, var(--orange-light) 0%, var(--orange) 100%);
+}
+
+.bar-count {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.3s ease 0.7s;
+  white-space: nowrap;
+}
+
+.bar-count.visible { opacity: 1; }
+
+.bar-labels {
+  display: flex;
+  gap: 8px;
+}
+
+.bar-lbl {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ══ RECOMIENDA ══ */
+.rec-track {
+  display: flex;
+  gap: 3px;
+  height: 48px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.rec-seg {
+  width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.rec-seg-label {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 0 6px;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.rec-seg:nth-child(1) { background: #EAE0D5; border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.rec-seg:nth-child(1) .rec-seg-label { color: var(--text-muted); }
+.rec-seg:nth-child(2) { background: #D9C9B8; }
+.rec-seg:nth-child(2) .rec-seg-label { color: var(--text-sec); }
+.rec-seg:nth-child(3) { background: rgba(232,82,10,0.20); }
+.rec-seg:nth-child(3) .rec-seg-label { color: var(--orange); }
+.rec-seg:nth-child(4) { background: var(--orange); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.rec-seg:nth-child(4) .rec-seg-label { color: white; }
+
+.rec-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.rec-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.rec-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.rec-dot-1 { background: #EAE0D5; border: 1px solid var(--border-str); }
+.rec-dot-2 { background: #D9C9B8; border: 1px solid var(--border-str); }
+.rec-dot-3 { background: rgba(232,82,10,0.20); border: 1px solid var(--orange-ring); }
+.rec-dot-4 { background: var(--orange); }
+
+/* ══ COMMENTS ══ */
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.comments-list::-webkit-scrollbar { width: 3px; }
+.comments-list::-webkit-scrollbar-track { background: transparent; }
+.comments-list::-webkit-scrollbar-thumb { background: var(--border-str); border-radius: 2px; }
+
+.comment-item {
+  padding: 12px 15px;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  border-left: 2.5px solid var(--border-str);
+  transition: border-color 0.2s ease;
+}
+
+.comment-item:hover { border-left-color: var(--orange); }
+
+.comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.comment-time { font-size: 9.5px; color: var(--text-light); font-weight: 600; letter-spacing: 0.4px; }
+
+.comment-chips { display: flex; gap: 4px; margin-left: auto; }
+
+.chip {
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  font-size: 9px;
+  font-weight: 700;
+  background: var(--orange-pale);
+  color: var(--orange);
+  border: 1px solid var(--orange-ring);
+  letter-spacing: 0.3px;
+}
+
+.comment-text {
+  font-size: 13px;
+  color: var(--text-sec);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ══ STATES ══ */
+.state-box {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.state-icon { font-size: 38px; display: block; margin-bottom: 12px; }
+.state-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--text-sec); margin-bottom: 6px; }
+.state-msg { font-size: 12px; color: var(--text-muted); line-height: 1.65; max-width: 280px; margin: 0 auto; }
+
+/* ══ FOOTER ══ */
+.page-footer {
+  text-align: center;
+  padding: 28px 16px;
+  font-size: 11px;
+  color: var(--text-light);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.page-footer strong { color: var(--text-muted); font-weight: 600; }
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 680px) {
+  body { padding: 16px 10px 40px; }
+  .brand-header h1 { font-size: 30px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .kpi-value { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+
+<header class="brand-header">
+  <div class="brand-lockup">
+    <img src="Logo_A.png" alt="Anáhuac" class="brand-logo-img">
+    <div class="brand-text">
+      <span class="uni">Universidad Anáhuac</span>
+      <span class="campus">Querétaro · Posgrados</span>
+    </div>
+  </div>
+  <h1>Coffee Break · <em>Dashboard</em></h1>
+  <p class="tagline">Resultados en tiempo real · encuesta de satisfacción</p>
+</header>
+
+<div class="dashboard">
+
+  <!-- Meta bar -->
+  <div class="meta-bar">
+    <div class="meta-left">
+      <div class="live-dot"></div>
+      <span class="meta-label">En vivo</span>
+      <span class="meta-time" id="lastUpdated"></span>
+    </div>
+    <button class="btn-refresh" id="refreshBtn" onclick="loadData()">
+      <span class="r-icon">↻</span>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-hdr">
+        <span class="kpi-icon">📋</span>
+        <span class="kpi-label">Total</span>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-sub">respuestas recibidas</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-hdr">
+        <span class="kpi-icon">😊</span>
+        <span class="kpi-label">Satisfacción</span>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiSat">—</div>
+        <div class="kpi-sub">promedio sobre 5</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-hdr">
+        <span class="kpi-icon">☕</span>
+        <span class="kpi-label">Calidad</span>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiCal">—</div>
+        <div class="kpi-sub">promedio sobre 5</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-hdr">
+        <span class="kpi-icon">👍</span>
+        <span class="kpi-label">Recomienda</span>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiRec">—</div>
+        <div class="kpi-sub">lo recomendarían</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <div class="section-card" style="margin-bottom:0">
+      <div class="sec-hdr">
+        <div class="sec-tag">Distribución</div>
+        <div class="sec-title">Satisfacción <em>general</em></div>
+      </div>
+      <div class="sec-body">
+        <div class="bar-chart" id="satChart"></div>
+        <div class="bar-labels" id="satLabels">
+          <span class="bar-lbl">😞</span>
+          <span class="bar-lbl">😐</span>
+          <span class="bar-lbl">🙂</span>
+          <span class="bar-lbl">😊</span>
+          <span class="bar-lbl">🤩</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-card" style="margin-bottom:0">
+      <div class="sec-hdr">
+        <div class="sec-tag">Distribución</div>
+        <div class="sec-title">Calidad de <em>alimentos</em></div>
+      </div>
+      <div class="sec-body">
+        <div class="bar-chart" id="calChart"></div>
+        <div class="bar-labels">
+          <span class="bar-lbl" style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:var(--text-muted)">1</span>
+          <span class="bar-lbl" style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:var(--text-muted)">2</span>
+          <span class="bar-lbl" style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:var(--text-muted)">3</span>
+          <span class="bar-lbl" style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:var(--text-muted)">4</span>
+          <span class="bar-lbl" style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:var(--text-muted)">5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recomienda -->
+  <div class="section-card" style="animation-delay:0.32s">
+    <div class="sec-hdr">
+      <div class="sec-tag">Desglose</div>
+      <div class="sec-title">¿Lo <em>recomendarías</em>?</div>
+    </div>
+    <div class="sec-body">
+      <div class="rec-track" id="recTrack"></div>
+      <div class="rec-legend">
+        <div class="rec-legend-item"><span class="rec-dot rec-dot-1"></span>😕 No lo recomendaría</div>
+        <div class="rec-legend-item"><span class="rec-dot rec-dot-2"></span>🤷 Tal vez</div>
+        <div class="rec-legend-item"><span class="rec-dot rec-dot-3"></span>👍 Sí lo recomendaría</div>
+        <div class="rec-legend-item"><span class="rec-dot rec-dot-4"></span>💯 Sin duda lo recomiendo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments -->
+  <div class="section-card" style="animation-delay:0.40s">
+    <div class="sec-hdr">
+      <div class="sec-tag">Comentarios libres</div>
+      <div class="sec-title">Opiniones <em>de los alumnos</em></div>
+    </div>
+    <div class="sec-body">
+      <div class="comments-list" id="commentsList">
+        <div class="state-box">
+          <span class="state-icon">☕</span>
+          <div class="state-title">Cargando datos…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="page-footer">
+  <strong>Universidad Anáhuac Querétaro</strong> · Área de Posgrados<br>
+  Dashboard Coffee Break · actualización automática cada 60 s
+</footer>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV0jWRTndsGYsrkR9rJsCUfNPDFbL60CctM75C8wvNE8SGFt6yg9hoTMhJryNA14ESRA/exec';
+const CHART_H = 90; // px — max bar height
+
+function avg(arr) {
+  const v = arr.map(Number).filter(n => n > 0);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+}
+
+function formatTs(raw) {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (isNaN(d)) return String(raw).slice(0, 16);
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function buildBarChart(id, counts) {
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  const peak = Math.max(...counts, 1);
+
+  counts.forEach((n, i) => {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+
+    const bar = document.createElement('div');
+    bar.className = 'bar' + (n === peak && n > 0 ? ' peak' : '');
+
+    const cnt = document.createElement('div');
+    cnt.className = 'bar-count';
+    cnt.textContent = n > 0 ? n : '';
+    bar.appendChild(cnt);
+    col.appendChild(bar);
+    el.appendChild(col);
+
+    const targetPx = Math.max(n > 0 ? 2 : 0, (n / peak) * CHART_H);
+    setTimeout(() => {
+      bar.style.height = targetPx + 'px';
+      cnt.classList.add('visible');
+    }, 60 + i * 55);
+  });
+}
+
+function buildRecTrack(counts) {
+  const el = document.getElementById('recTrack');
+  el.innerHTML = '';
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+
+  counts.forEach((n, i) => {
+    const pct = (n / total * 100);
+    const seg = document.createElement('div');
+    seg.className = 'rec-seg';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'rec-seg-label';
+    lbl.textContent = pct >= 8 ? Math.round(pct) + '%' : '';
+    seg.appendChild(lbl);
+    el.appendChild(seg);
+
+    setTimeout(() => { seg.style.width = pct + '%'; }, 80 + i * 70);
+  });
+}
+
+function buildComments(data) {
+  const el = document.getElementById('commentsList');
+  const rows = data.filter(r => String(r.comentario || '').trim()).reverse().slice(0, 20);
+
+  if (!rows.length) {
+    el.innerHTML = `<div class="state-box">
+      <span class="state-icon">💬</span>
+      <div class="state-title">Sin comentarios aún</div>
+      <div class="state-msg">Los comentarios aparecerán aquí conforme lleguen respuestas.</div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = rows.map(r => {
+    const sat = Number(r.satisfaccion);
+    const cal = Number(r.calidad);
+    return `<div class="comment-item">
+      <div class="comment-meta">
+        <span class="comment-time">${formatTs(r.timestamp)}</span>
+        <div class="comment-chips">
+          ${sat > 0 ? `<span class="chip">★ ${sat}</span>` : ''}
+          ${cal > 0 ? `<span class="chip">☕ ${cal}</span>` : ''}
+        </div>
+      </div>
+      <div class="comment-text">${String(r.comentario).trim()}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderData(data) {
+  const n = data.length;
+
+  document.getElementById('kpiTotal').textContent = n;
+
+  const sa = avg(data.map(r => r.satisfaccion));
+  document.getElementById('kpiSat').innerHTML = sa > 0 ? `${sa.toFixed(1)}<em> /5</em>` : '—';
+
+  const ca = avg(data.map(r => r.calidad));
+  document.getElementById('kpiCal').innerHTML = ca > 0 ? `${ca.toFixed(1)}<em> /5</em>` : '—';
+
+  const pos = data.filter(r => Number(r.recomienda) >= 3).length;
+  document.getElementById('kpiRec').innerHTML = n > 0 ? `${Math.round(pos / n * 100)}<em>%</em>` : '—';
+
+  buildBarChart('satChart', [1,2,3,4,5].map(v => data.filter(r => Number(r.satisfaccion) === v).length));
+  buildBarChart('calChart', [1,2,3,4,5].map(v => data.filter(r => Number(r.calidad) === v).length));
+  buildRecTrack([1,2,3,4].map(v => data.filter(r => Number(r.recomienda) === v).length));
+  buildComments(data);
+
+  const now = new Date();
+  document.getElementById('lastUpdated').textContent =
+    `Actualizado ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+function showError(msg) {
+  document.getElementById('commentsList').innerHTML = `<div class="state-box">
+    <span class="state-icon">⚠️</span>
+    <div class="state-title">No se pudo cargar</div>
+    <div class="state-msg">${msg}</div>
+  </div>`;
+  ['satChart','calChart','recTrack'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+}
+
+async function loadData() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('loading');
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error en el script');
+    renderData(json.data || []);
+  } catch (e) {
+    console.error(e);
+    showError('Verifica que el Apps Script tenga el endpoint GET publicado y re-desplegado.');
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+loadData();
+setInterval(loadData, 60_000);
+</script>
+</body>
+</html>
